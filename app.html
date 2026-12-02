@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F4E79">
+<title>ALI-STOCKS – Impression</title>
+<style>
+/*__FONTS__*/
+:root{--pri:#1F4E79;--pri2:#2E75B6;--acc:#F4A300;--bg:#F3F5F8;--card:#fff;--txt:#1d232b;--mut:#66707c;--bd:#d9dee5;--ok:#2e7d32;--err:#c62828}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header.bar{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;padding:10px 14px calc(10px);display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+header.bar h1{font-size:17px;margin:0;font-weight:600;flex:1}
+header.bar small{opacity:.8;font-weight:400}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:#fff;border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;padding:8px 2px 9px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--pri)}
+main{padding:12px 12px 90px;max-width:1100px;margin:0 auto}
+section.view{display:none}section.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--pri)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--bd);background:#fff;border-radius:20px;padding:7px 12px;font-size:13.5px;color:var(--txt)}
+.chips button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+label{display:block;font-size:12.5px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--txt)}
+input:focus,select:focus{outline:2px solid var(--pri2);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:11px 16px;font:600 14.5px system-ui,sans-serif;background:var(--pri);color:#fff}
+.btn.sec{background:#e8eef5;color:var(--pri)}
+.btn.warn{background:#fdecea;color:var(--err)}
+.btn.big{width:100%;padding:14px;font-size:16px}
+.btn svg{width:18px;height:18px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.muted{color:var(--mut);font-size:13px}
+.preview-wrap{background:#8a94a3;border-radius:12px;padding:10px;overflow:hidden}
+.preview{background:#fff;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.35);transform-origin:top left}
+.list{border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.list .it{display:flex;gap:8px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--bd);background:#fff}
+.list .it:last-child{border-bottom:0}
+.list .it .grow{flex:1;min-width:0}
+.list .it b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.list .it span{font-size:12.5px;color:var(--mut)}
+.icon-btn{border:0;background:none;color:var(--mut);padding:6px;border-radius:8px}
+.icon-btn svg{width:20px;height:20px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+.pill.in{background:#e3f2e5;color:var(--ok)}.pill.out{background:#fde7e7;color:var(--err)}.pill.cor{background:#fff3d6;color:#8a6100}
+.stock-info{font-size:13px;margin-top:4px;color:var(--mut)}
+.search{margin-bottom:8px}
+.hint{background:#eef5fc;border:1px solid #cfe2f5;color:#24496f;padding:9px 11px;border-radius:10px;font-size:13px;margin-bottom:10px}
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .dh{padding:12px 14px;background:var(--pri);color:#fff;font-weight:600}
+dialog .db{padding:4px 14px 14px;overflow:auto;max-height:70vh}
+/* ====== Documents Excel ====== */
+.xls{position:relative;background:#fff;color:#000}
+.xls table{border-collapse:collapse;table-layout:fixed;border-spacing:0}
+.xls td{padding:0 2px;font-family:Calibri,Carlito,Arial,sans-serif;font-size:11pt;white-space:nowrap;overflow:hidden;vertical-align:bottom;line-height:1.15}
+.xls td>.c{display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.xls td>.c>span{display:block;outline:none}
+.xls td.st,.xls td.st>.c{overflow:visible}
+.xls td.ed{background:#fffbe6;cursor:text}
+.xls img.logo{position:absolute;z-index:2}
+.xls tr.pb{break-after:page;page-break-after:always}
+.xls tr{break-inside:avoid;page-break-inside:avoid}
+#print-root{display:none}
+@media print{
+  html,body{background:#fff}
+  header.bar,nav.tabs,main,.toast,dialog{display:none!important}
+  #print-root{display:block}
+  #print-root td.ed{background:transparent}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/*__XLCSS__*/
+</style>
+<style id="page-style"></style>
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<header class="bar">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+  <h1>ALI-STOCKS <small id="hdr-sub"></small></h1>
+</header>
+<main>
+<!-- ================= IMPRIMER ================= -->
+<section class="view on" id="v-print">
+  <div class="card">
+    <h2>Document à imprimer</h2>
+    <div class="chips" id="doc-chips"></div>
+    <div id="key-box"><label id="key-label"></label><select id="key-sel"></select></div>
+    <div class="actions">
+      <button class="btn big" id="btn-print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer / Enregistrer en PDF</button>
+    </div>
+    <p class="muted" id="inv-hint" style="display:none">Fiche d'inventaire : touchez une case de la colonne « Stock Compté » dans l'aperçu pour saisir le comptage physique.</p>
+  </div>
+  <div class="preview-wrap"><div class="preview" id="preview"></div></div>
+</section>
+
+<!-- ================= SAISIE ================= -->
+<section class="view" id="v-saisie">
+  <div class="card">
+    <h2>Nouveau mouvement de stock</h2>
+    <div class="chips" id="type-chips"></div>
+    <div class="row">
+      <div><label id="lbl-ri">N° RI / Bon</label><input id="m-ri" list="dl-ri" autocomplete="off"></div>
+      <div><label>Date</label><input id="m-date" type="date"></div>
+    </div>
+    <div class="row">
+      <div><label>Demandeur</label><select id="m-dem"></select></div>
+      <div><label>N° Waybill (colisage)</label><input id="m-wb" list="dl-wb" autocomplete="off"></div>
+    </div>
+    <label>Article</label>
+    <input id="m-art" list="dl-art" placeholder="Rechercher une référence…" autocomplete="off">
+    <div class="stock-info" id="m-info"></div>
+    <div class="row3">
+      <div><label>Quantité</label><input id="m-qte" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div><label id="lbl-pu">PU / CMUP</label><input id="m-pu" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div><label>N° Colis</label><input id="m-colis" autocomplete="off"></div>
+    </div>
+    <label>Date de péremption (facultatif)</label><input id="m-per" type="date">
+    <div class="actions"><button class="btn big" id="btn-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Ajouter la ligne</button></div>
+  </div>
+  <div class="card">
+    <h2 id="cur-title">Lignes du bon</h2>
+    <div class="list" id="cur-lines"></div>
+    <div class="actions"><button class="btn sec" id="btn-print-cur">Imprimer ce bon</button><button class="btn sec" id="btn-new-bon">Nouveau bon</button></div>
+  </div>
+  <div class="card">
+    <h2>Derniers mouvements</h2>
+    <input class="search" id="mv-search" placeholder="Filtrer (article, N° RI, waybill…)">
+    <div class="list" id="mv-list"></div>
+  </div>
+</section>
+
+<!-- ================= ARTICLES ================= -->
+<section class="view" id="v-art">
+  <div class="card">
+    <div class="actions" style="margin-top:0"><button class="btn" id="btn-new-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Nouvel article</button></div>
+    <label>Rechercher</label><input id="art-search" placeholder="Désignation, référence, catégorie…">
+  </div>
+  <div class="list" id="art-list"></div>
+</section>
+
+<!-- ================= DONNEES ================= -->
+<section class="view" id="v-data">
+  <div class="card">
+    <h2>Importer depuis le fichier Excel</h2>
+    <div class="hint">Choisissez le classeur <b>Stock_Projet….xlsm</b> (enregistré dans Excel) : les articles, les mouvements et les listes remplacent les données de l'application.</div>
+    <input type="file" id="f-xls" accept=".xlsm,.xlsx,application/vnd.ms-excel.sheet.macroEnabled.12,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    <p class="muted" id="imp-status"></p>
+  </div>
+  <div class="card">
+    <h2>Paramètres du projet</h2>
+    <div class="row3">
+      <div><label>Mission</label><input id="p-mission"></div>
+      <div><label>Projet</label><input id="p-projet"></div>
+      <div><label>Année</label><input id="p-annee" inputmode="numeric"></div>
+    </div>
+    <label>Bailleurs (CODE=Nom, un par ligne)</label><textarea id="p-bail" rows="3"></textarea>
+    <label>Demandeurs (un par ligne)</label><textarea id="p-dem" rows="3"></textarea>
+    <label>Catégories (une par ligne)</label><textarea id="p-cat" rows="3"></textarea>
+    <div class="actions"><button class="btn" id="btn-save-p">Enregistrer les paramètres</button></div>
+  </div>
+  <div class="card">
+    <h2>Sauvegarde</h2>
+    <p class="muted" id="stats"></p>
+    <div class="actions">
+      <button class="btn sec" id="btn-export">Exporter la sauvegarde (.json)</button>
+      <label class="btn sec" style="margin:0;color:var(--pri)">Restaurer une sauvegarde<input type="file" id="f-json" accept=".json,application/json" hidden></label>
+      <button class="btn sec" id="btn-csv">Exporter les mouvements (.csv pour Excel)</button>
+      <button class="btn warn" id="btn-reset">Revenir aux données d'origine</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-v="v-print" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer</button>
+  <button data-v="v-saisie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Saisie</button>
+  <button data-v="v-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Articles</button>
+  <button data-v="v-data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Données</button>
+</nav>
+
+<div id="print-root"></div>
+<div class="toast" id="toast"></div>
+<datalist id="dl-art"></datalist><datalist id="dl-ri"></datalist><datalist id="dl-wb"></datalist>
+
+<dialog id="dlg-art"><div class="dh" id="art-dlg-title">Article</div><div class="db">
+  <label>Désignation</label><input id="a-des">
+  <div class="row"><div><label>Bailleur</label><select id="a-bail"></select></div><div><label>N° Fiche de stock</label><input id="a-fiche"></div></div>
+  <div class="row"><div><label>Conditionnement</label><input id="a-cond"></div><div><label>Unité de sortie</label><input id="a-unit" list="dl-unit"></div></div>
+  <div class="row"><div><label>Catégorie</label><select id="a-cat"></select></div><div><label>PU</label><input id="a-pu" type="number" inputmode="decimal" step="any"></div></div>
+  <div class="row3"><div><label>Stock initial</label><input id="a-init" type="number" inputmode="decimal" step="any"></div><div><label>Stock mini</label><input id="a-min" type="number" inputmode="decimal" step="any"></div><div><label>Stock maxi</label><input id="a-max" type="number" inputmode="decimal" step="any"></div></div>
+  <p class="muted" id="a-ref"></p>
+  <div class="actions"><button class="btn" id="a-save">Enregistrer</button><button class="btn sec" id="a-cancel">Annuler</button><button class="btn warn" id="a-del">Supprimer</button></div>
+  <datalist id="dl-unit"></datalist>
+</div></dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
